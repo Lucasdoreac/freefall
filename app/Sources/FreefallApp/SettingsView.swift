@@ -21,6 +21,7 @@ struct SettingsView: View {
     }
 
     @ObservedObject var state: AppState
+    @State private var systemVoices: [(id: String, name: String)] = []
     @ViewState var pane: Pane? = .general
     @StateObject var mic = MicrophonePermission()
     @StateObject var appNotes = AppNotesModel()
@@ -65,6 +66,9 @@ struct SettingsView: View {
         }
         .tint(P.canopy)
         .frame(width: 700, height: 520)
+        .task {
+            systemVoices = await Task.detached { SystemSpeech().availableVoices() }.value
+        }
     }
 
     var general: some View {
@@ -430,7 +434,7 @@ struct SettingsView: View {
             Picker("Voice", selection: $state.voiceName) {
                 Text("Default").tag("")
                 if state.voiceEngine == .system {
-                    ForEach(SystemSpeech.voices, id: \.id) { v in Text(v.name).tag(v.id) }
+                    ForEach(systemVoices, id: \.id) { v in Text(v.name).tag(v.id) }
                 } else {
                     ForEach(SpeechSettings.cloudVoices, id: \.self) { Text($0.capitalized).tag($0) }
                 }
@@ -445,6 +449,14 @@ struct SettingsView: View {
                 Text("Fast").font(T.caption).foregroundStyle(P.ink3)
             }
             .disabled(!state.voiceOn)
+            LabeledContent("Pronunciations") {
+                TextField("Word = spoken form", text: $state.pronunciationRules, axis: .vertical)
+                    .lineLimit(2...6)
+                    .accessibilityLabel("Pronunciation rules")
+            }
+            .disabled(!state.voiceOn)
+            Text("One word = spoken form per line. Example: Hako = Ráco")
+                .font(T.callout).foregroundStyle(P.ink2)
             LabeledContent("Test") {
                 Button("Play a test reply") { state.playTestReply() }
                     .accessibilityHint("Speaks one sample line in the chosen voice. No microphone needed.")
