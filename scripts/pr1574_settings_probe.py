@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Compare the Siri Settings blocking path on origin/main and this worktree."""
+
 from __future__ import annotations
 
 import subprocess
@@ -11,11 +12,13 @@ SETTINGS = "app/Sources/FreefallApp/SettingsView.swift"
 SPEECH = "app/Sources/FreefallClient/Speech.swift"
 BASE = "origin/main"
 
+
 def from_git(ref: str, path: str) -> str:
     result = subprocess.run(["git", "show", f"{ref}:{path}"], cwd=ROOT, text=True, capture_output=True, check=False)
     if result.returncode:
         raise RuntimeError(f"cannot read {ref}:{path}: {result.stderr.strip()}")
     return result.stdout
+
 
 def check(settings: str, speech: str) -> tuple[bool, list[str]]:
     problems = []
@@ -28,6 +31,7 @@ def check(settings: str, speech: str) -> tuple[bool, list[str]]:
     if "finished.wait(timeout: .now() + 2)" not in speech:
         problems.append("osascript catalog wait has no 2-second bound")
     return not problems, problems
+
 
 def main() -> int:
     try:
@@ -44,6 +48,7 @@ def main() -> int:
     print("comparison: PASS (Settings blocking path removed; process wait bounded)")
     print("scope: source-level guard only; GUI latency and Siri audio are not measured")
     return 0
+
 
 if __name__ == "__main__":
     sys.exit(main())
