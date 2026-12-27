@@ -12,8 +12,7 @@ SPEECH = "app/Sources/FreefallClient/Speech.swift"
 BASE = "origin/main"
 
 def from_git(ref: str, path: str) -> str:
-    result = subprocess.run(["git", "show", f"{ref}:{path}"], cwd=ROOT,
-                            text=True, capture_output=True, check=False)
+    result = subprocess.run(["git", "show", f"{ref}:{path}"], cwd=ROOT, text=True, capture_output=True, check=False)
     if result.returncode:
         raise RuntimeError(f"cannot read {ref}:{path}: {result.stderr.strip()}")
     return result.stdout
